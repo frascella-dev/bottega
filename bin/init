@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Make this template a project: rename `acme` everywhere.
+
+    bin/init "Studio Rossi" rossi [--domain studiorossi.it] [--port 8100] [--dry-run]
+
+The slug is one lowercase word ([a-z][a-z0-9]*). It becomes, with no conversion:
+the plugin's and the theme's folders and main file, the PHP prefix (rossi_, ROSSI_,
+Rossi_), the text domain, the CSS prefix (rossi-), the JS global, the REST namespace
+and the Docker project. One word on purpose: a hyphen would need a second spelling for
+PHP and JS, and two spellings of a name are two places to get it wrong.
+
+What else it does:
+- the display name replaces "Acme" in human text;
+- --domain is the domain whose addresses the local mail barrier rewrites to a test
+  address (wp-content/mu-plugins/local-mail.php);
+- --port moves the site (and Mailpit to port + 25);
+- README.md becomes the project's README (docs/project-readme.md), and what belongs to
+  Bottega itself goes: its banner and icon, their sources, this script.
+
+Run it once, on a fresh copy, before the first `bin/setup`.
+"""
+
+import argparse
+import os
+import re
+import shutil
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKIP_DIRS = {".git", "node_modules", "dist", "vendor", "build"}
+TEXT_EXT = {".php", ".ts", ".js", ".mjs", ".json", ".css", ".md", ".yml", ".yaml", ".txt", ".html", ".svg", ".sh", ""}
+# Bottega's own: not part of a project made from it.
+REMOVE = [
+    ".github/assets",
+    "design",
+    "docs/icon.md",
+    "bin/export-assets.mjs",
+    "bin/init",
+    "CHANGELOG.md",
+]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("name", help='the display name, e.g. "Studio Rossi"')
+    parser.add_argument("slug", help="one lowercase word, e.g. rossi")
+    parser.add_argument("--domain", default="", help="the project's mail domain, e.g. studiorossi.it")
+    parser.add_argument("--port", type=int, default=8100)
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+
+    if not re.fullmatch(r"[a-z][a-z0-9]{1,30}", args.slug) or args.slug == "acme":
+        print("The slug must be one lowercase word (letters and digits), not 'acme'.", file=sys.stderr)
+        return 1
+    if not os.path.isdir(os.path.join(ROOT, "wp-content/plugins/acme")):
+        print("Nothing to rename: this copy has already been initialised.", file=sys.stderr)
+        return 1
+
+    slug, name = args.slug, args.name.strip()
+    pairs = [
+        ("ACME_", slug.upper() + "_"),
+        ("Acme_", slug.capitalize() + "_"),
+        ("Acme", name),
+        ("acme", slug),
+    ]
+    if args.domain:
+        pairs.insert(0, ("'example.org'", repr(args.domain)))
+    if args.port != 8100:
+        pairs[:0] = [("8100", str(args.port)), ("8125", str(args.port + 25))]
+
+    changed = 0
+    for folder, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for file in files:
+            path = os.path.join(folder, file)
+            if os.path.splitext(file)[1] not in TEXT_EXT or os.path.islink(path):
+                continue
+            try:
+                with open(path, encoding="utf-8") as handle:
+                    text = handle.read()
+            except UnicodeDecodeError:
+                continue
+            new = text
+            for old, repl in pairs:
+                new = new.replace(old, repl)
+            if new != text:
+                changed += 1
+                if not args.dry_run:
+                    with open(path, "w", encoding="utf-8") as handle:
+                        handle.write(new)
+
+    moves = [
+        ("wp-content/plugins/acme/acme.php", f"wp-content/plugins/acme/{slug}.php"),
+        ("wp-content/plugins/acme", f"wp-content/plugins/{slug}"),
+        ("wp-content/themes/acme", f"wp-content/themes/{slug}"),
+    ]
+    readme = os.path.join(ROOT, "docs/project-readme.md")
+
+    if args.dry_run:
+        print(f"{changed} files would change; then: " + ", ".join(f"{a} → {b}" for a, b in moves))
+        return 0
+
+    for old, new in moves:
+        os.rename(os.path.join(ROOT, old), os.path.join(ROOT, new))
+    if os.path.isfile(readme):
+        os.replace(readme, os.path.join(ROOT, "README.md"))
+    for rel in REMOVE:
+        path = os.path.join(ROOT, rel)
+        if os.path.isdir(path):
+            shutil.rmtree(path)
+        elif os.path.exists(path):
+            os.remove(path)
+
+    print(f"{name}: {changed} files renamed from acme to {slug}.")
+    print("Next: fill in the facts at the top of CLAUDE.md, then bin/setup.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
