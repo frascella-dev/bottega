@@ -1,7 +1,7 @@
 # Acme
 
 The website of Acme, on WordPress with Elementor and Polylang, built from
-[Bottega](https://github.com/manuto276/bottega).
+[Bottega](https://github.com/frascella-dev/bottega).
 
 | | |
 |---|---|

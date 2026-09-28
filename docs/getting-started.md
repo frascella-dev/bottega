@@ -13,7 +13,7 @@ From "Use this template" to a site you can build on, in about ten minutes.
 ## 1. A repository from the template
 
 ```sh
-gh repo create studio-rossi --template manuto276/bottega --private --clone
+gh repo create studio-rossi --template frascella-dev/bottega --private --clone
 cd studio-rossi
 ```
 

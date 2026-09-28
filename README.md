@@ -4,7 +4,7 @@
 </picture>
 
 <p align="center">
-  <a href="https://github.com/manuto276/bottega/releases"><img alt="Release 1.0.0" src="https://img.shields.io/badge/release-1.0.0-b45309"></a>
+  <a href="https://github.com/frascella-dev/bottega/releases"><img alt="Release 1.0.0" src="https://img.shields.io/badge/release-1.0.0-b45309"></a>
   <img alt="WordPress 6.6+" src="https://img.shields.io/badge/WordPress-6.6%2B-b45309">
   <img alt="PHP 8.2+" src="https://img.shields.io/badge/PHP-8.2%2B-b45309">
   <img alt="Elementor" src="https://img.shields.io/badge/Elementor-3%2B%20%C2%B7%20Pro%20optional-b45309">
@@ -57,7 +57,7 @@ that way of working, with the studio taken out.
 
 ## Use this template
 
-1. On GitHub, press **Use this template** (or `gh repo create my-site --template manuto276/bottega --private --clone`).
+1. On GitHub, press **Use this template** (or `gh repo create my-site --template frascella-dev/bottega --private --clone`).
 2. Rename the placeholder, and bring the site up:
    ```sh
    bin/init "Studio Rossi" rossi --domain studiorossi.it

@@ -1,6 +1,6 @@
 # Acme
 
-A WordPress site built from [Bottega](https://github.com/manuto276/bottega):
+A WordPress site built from [Bottega](https://github.com/frascella-dev/bottega):
 - a **theme that draws** (`wp-content/themes/acme`);
 - a **plugin that remembers and composes** (`wp-content/plugins/acme`);
 - **Elementor** for the pages, **Polylang** for the languages.
