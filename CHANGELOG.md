@@ -2,6 +2,15 @@
 
 All notable changes to Bottega. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.1.0] — 2026-12-06
+
+- **The facts screen in Banco's look.** Settings → Acme wears the look of the workspace's
+  plugins (Banco, `@frascella-dev/banco-wp-ui-kit` 0.2.0): a header with the plugin's icon
+  (when `assets/icon.svg` exists), one card, the fields in two columns, the button in the
+  brand's colour. Still the Settings API: the same option, the same fields, the same saving.
+- **`npm run banco`** (in the plugin) copies the kit's stylesheet to `assets/banco.css`; a new
+  project sets its brand (`--banco-brand`) in `inc/facts.php`.
+
 ## [1.0.0] — 2026-09-22
 
 The first release: the method of a real WordPress + Elementor site, without the site.

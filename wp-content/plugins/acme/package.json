@@ -3,8 +3,9 @@
     "private": true,
     "version": "0.1.0",
     "type": "module",
-    "description": "Acme — the plugin's end-to-end tests (Playwright, axe) against the local site.",
+    "description": "Acme — the plugin's end-to-end tests (Playwright, axe) against the local site, and Banco's stylesheet for the facts screen.",
     "scripts": {
+        "banco": "node -e \"require('fs').copyFileSync('node_modules/@frascella-dev/banco-wp-ui-kit/dist/banco.css','assets/banco.css')\"",
         "test": "node tests/e2e/widgets.mjs && node tests/e2e/editor-preview.mjs && node tests/e2e/languages.mjs && node tests/e2e/a11y.mjs",
         "test:widgets": "node tests/e2e/widgets.mjs",
         "test:editor": "node tests/e2e/editor-preview.mjs",
@@ -12,6 +13,7 @@
         "test:a11y": "node tests/e2e/a11y.mjs"
     },
     "devDependencies": {
+        "@frascella-dev/banco-wp-ui-kit": "github:frascella-dev/banco-wp-ui-kit#v0.2.0",
         "axe-core": "^4.10.0",
         "playwright": "^1.55.0"
     }

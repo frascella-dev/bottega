@@ -13,7 +13,7 @@
 
 ```
 acme.php
-inc/facts.php               the business's facts, one option, Settings → Acme
+inc/facts.php               the business's facts, one option, Settings → Acme (Banco's look)
 inc/media.php               alt text per language
 inc/polylang.php            what is translatable; same slug in every language; addresses by language
 inc/elementor.php           category, widgets, stylesheet, dynamic tags, Kit
@@ -23,6 +23,7 @@ inc/elementor/tags.php      the facts as dynamic tags
 inc/elementor/languages.php Theme Builder documents per language
 inc/cli.php                 wp acme …
 assets/elementor.css        Elementor's layout taken back off
+assets/banco.css            Banco, the workspace plugins' UI kit, for the facts screen (npm run banco)
 tests/e2e/                  Playwright + axe against the local site
 ```
 
@@ -52,7 +53,7 @@ A richer panel (React on `@wordpress/scripts`, on an API under `acme/v1/admin/�
 - lists are paginated on the server;
 - writes to an ordered set touch only the range that moved.
 
-Start with the Settings API screen (`inc/facts.php`), and grow into a panel only when the site needs one.
+Start with the Settings API screen (`inc/facts.php`), and grow into a panel only when the site needs one. The screen already wears Banco's look (`@frascella-dev/banco-wp-ui-kit`): its header and card, the fields in `banco-php-field`; `npm run banco` copies the kit's stylesheet into `assets/` after a new version of the kit. Set the brand (`--banco-brand`) to the site's accent.
 
 ## WP-CLI
 
