@@ -13,7 +13,7 @@
         "test:a11y": "node tests/e2e/a11y.mjs"
     },
     "devDependencies": {
-        "@frascella-dev/banco-wp-ui-kit": "github:frascella-dev/banco-wp-ui-kit#v0.2.0",
+        "@frascella-dev/banco-wp-ui-kit": "github:frascella-dev/banco-wp-ui-kit#v0.3.0",
         "axe-core": "^4.10.0",
         "playwright": "^1.55.0"
     }

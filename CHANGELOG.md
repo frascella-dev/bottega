@@ -2,6 +2,13 @@
 
 All notable changes to Bottega. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.1.1] — 2026-12-14
+
+- **Banco 0.3.0** for Acme's facts screen: `assets/banco.css` copied from the new kit, which
+  styles every kind of field on a Settings-API page (menus, dates, times, numbers, read-only and
+  invalid fields). A screen with menus or dates can also load the kit's `dist/banco.js` (handle
+  dependency `wp-element`) to open them in Banco's own list and calendar.
+
 ## [1.1.0] — 2026-12-06
 
 - **The facts screen in Banco's look.** Settings → Acme wears the look of the workspace's
