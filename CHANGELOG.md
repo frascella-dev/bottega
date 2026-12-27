@@ -2,6 +2,13 @@
 
 All notable changes to Bottega. Versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+- **`bin/setup` no longer ends with the theme and the plugin switched off.** On an empty install
+  Polylang and Elementor, just activated, want to open their own welcome page: for up to 30
+  seconds every `wp plugin` and `wp theme` command ended there, silently and with success. The
+  setup now clears that, and at the end it checks that both are active, or fails saying so.
+
 ## [1.1.1] — 2026-12-14
 
 - **Banco 0.3.0** for Acme's facts screen: `assets/banco.css` copied from the new kit, which
