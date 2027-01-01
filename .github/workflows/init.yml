@@ -1,0 +1,20 @@
+# bin/init on the systems projects are started on: every acme renamed, every line ending LF.
+# Bottega's own: bin/init removes it from a project.
+name: Init
+
+on:
+    push:
+    pull_request:
+
+jobs:
+    init:
+        runs-on: ${{ matrix.os }}
+        strategy:
+            matrix:
+                os: [ubuntu-latest, windows-latest]
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-python@v5
+              with:
+                  python-version: "3.12"
+            - run: python bin/test-init

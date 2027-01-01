@@ -4,6 +4,23 @@ All notable changes to Bottega. Versions follow [Semantic Versioning](https://se
 
 ## [Unreleased]
 
+## [1.1.2] — 2027-01-02
+
+Starting a project on Windows.
+
+- **`bin/init` always writes LF.** On Windows it rewrote every file it renamed with CRLF line
+  endings, and a script that ends its lines so does not start, in Git Bash or in the containers. A
+  copy that already has CRLF comes out with LF too.
+- **`.gitattributes`**: LF on every system, for the template and for the projects made from it. Git
+  on Windows checked everything out with CRLF, `bin/` included.
+- **`bin/init` prints on any console**: `--dry-run` stopped on the arrow between two names, and a
+  name with letters the console does not have stopped it after the work was done.
+- **`bin/wp`** keeps Git Bash from turning `/var/www/…` into a Windows path, which `bin/setup` also
+  needs. `bin/build-zips` reads the version from a file with CRLF.
+- **The e2e tests run on Windows**: `bin/wp` goes through Git Bash, with the code on stdin, and the
+  end of one test no longer stops the next (Node 24 could abort there).
+- **`bin/test-init`** makes a project from a copy and checks it (names, line endings, what is left
+  out); CI runs it on Linux and on Windows. Bottega's own: `bin/init` removes it from a project.
 - **`bin/setup` no longer ends with the theme and the plugin switched off.** On an empty install
   Polylang and Elementor, just activated, want to open their own welcome page: for up to 30
   seconds every `wp plugin` and `wp theme` command ended there, silently and with success. The

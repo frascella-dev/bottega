@@ -11,7 +11,7 @@ THEME=wp-content/themes/acme
 PLUGIN=wp-content/plugins/acme
 theme_version=$(sed -n 's/^Version: *//p' "$THEME/style.css" | tr -d '\r')
 plugin_version=$(sed -n 's/^ \* Version: *//p' "$PLUGIN/acme.php" | tr -d '\r')
-constant_version=$(sed -n "s/^define('ACME_VERSION', '\(.*\)');/\1/p" "$PLUGIN/acme.php")
+constant_version=$(sed -n "s/^define('ACME_VERSION', '\(.*\)');/\1/p" "$PLUGIN/acme.php" | tr -d '\r')
 if [ "$theme_version" != "$plugin_version" ] || [ "$plugin_version" != "$constant_version" ]; then
     echo "Versions disagree: style.css $theme_version, plugin header $plugin_version, ACME_VERSION $constant_version." >&2
     exit 1

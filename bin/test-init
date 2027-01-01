@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Checks bin/init: a copy of this template, made a project, as the system it runs on does it.
+
+    bin/test-init
+
+Twice, from a copy with LF line endings and from one with CRLF (a checkout on Windows
+without .gitattributes): either way every text file of the project must end its lines with
+LF, or its scripts do not start in the containers, and nothing may still be called acme.
+Bottega's own: bin/init removes it from a project.
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKIP = {".git", "node_modules", "dist", "vendor", "build"}
+
+
+def files(root):
+    for folder, dirs, names in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in SKIP]
+        for name in names:
+            path = os.path.join(folder, name)
+            with open(path, "rb") as handle:
+                data = handle.read()
+            if b"\0" not in data:
+                yield path, os.path.relpath(path, root).replace(os.sep, "/"), data
+
+
+def run(copy, *args):
+    # The encoding of a Windows console that is not UTF-8: what is printed must fit it.
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}
+    script = os.path.join(copy, "bin", "init")
+    done = subprocess.run([sys.executable, script, *args], capture_output=True, env=env)
+    return done.returncode, (done.stdout + done.stderr).decode("cp1252", "replace")
+
+
+def main() -> int:
+    failures = 0
+
+    def check(name, wrong):
+        nonlocal failures
+        failures += 1 if wrong else 0
+        print(("✗ " if wrong else "✓ ") + name + (f" — {wrong}" if wrong else ""))
+
+    for ending, label in ((b"\n", "LF"), (b"\r\n", "CRLF")):
+        with tempfile.TemporaryDirectory() as temp:
+            copy = os.path.join(temp, "project")
+            shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
+            for path, _, data in list(files(copy)):
+                with open(path, "wb") as handle:
+                    handle.write(data.replace(b"\r\n", b"\n").replace(b"\n", ending))
+
+            before = {rel: data for _, rel, data in files(copy)}
+            code, said = run(copy, "Łódź Café", "rossi", "--domain", "example.com", "--port", "8107", "--dry-run")
+            check(f"{label}: a dry run ends well", "" if code == 0 else said.strip().splitlines()[-1])
+            check(f"{label}: and changes nothing", "" if before == {rel: data for _, rel, data in files(copy)} else "files changed")
+
+            code, said = run(copy, "Łódź Café", "rossi", "--domain", "example.com", "--port", "8107")
+            check(f"{label}: bin/init ends well", "" if code == 0 else said.strip().splitlines()[-1])
+            after = {rel: data for _, rel, data in files(copy)}
+            crlf = [rel for rel, data in after.items() if b"\r" in data]
+            check(f"{label}: every line ends with LF", f"{len(crlf)} files with CRLF, e.g. {', '.join(crlf[:3])}" if crlf else "")
+            left = [rel for rel, data in after.items() if b"acme" in data.lower() or "acme" in rel.lower()]
+            check(f"{label}: nothing is called acme any more", ", ".join(left[:3]))
+            own = [rel for rel in after if rel in ("bin/init", "bin/test-init", ".github/workflows/init.yml", "CHANGELOG.md")]
+            check(f"{label}: what is Bottega's own is gone", ", ".join(own))
+            named = after.get("wp-content/plugins/rossi/rossi.php", b"").decode("utf-8")
+            check(f"{label}: the name is in, as typed", "" if "Łódź Café" in named else "not in the plugin's header")
+
+    print(f"\n{failures} failed" if failures else "\nall passed")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())

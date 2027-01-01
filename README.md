@@ -4,7 +4,7 @@
 </picture>
 
 <p align="center">
-  <a href="https://github.com/frascella-dev/bottega/releases"><img alt="Release 1.0.0" src="https://img.shields.io/badge/release-1.0.0-b45309"></a>
+  <a href="https://github.com/frascella-dev/bottega/releases"><img alt="Release 1.1.2" src="https://img.shields.io/badge/release-1.1.2-b45309"></a>
   <img alt="WordPress 6.6+" src="https://img.shields.io/badge/WordPress-6.6%2B-b45309">
   <img alt="PHP 8.2+" src="https://img.shields.io/badge/PHP-8.2%2B-b45309">
   <img alt="Elementor" src="https://img.shields.io/badge/Elementor-3%2B%20%C2%B7%20Pro%20optional-b45309">
@@ -142,7 +142,8 @@ The skeleton is a working site, so Bottega is developed by running it:
 1. `bin/setup`.
 2. Change it.
 3. Run `npm test` in the plugin.
-4. `bin/init --dry-run` must still find every `acme`.
+4. `bin/test-init` must pass: it makes a project from a copy and checks that every `acme` is
+   gone and every line ends with LF (on Windows too: `python bin/test-init`).
 
 Changes to the guidelines and skills go in the same commit as the code that shows them.
 [`CHANGELOG.md`](CHANGELOG.md) says what changed between versions.

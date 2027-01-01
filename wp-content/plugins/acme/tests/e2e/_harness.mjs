@@ -19,9 +19,16 @@ export const BASE = process.env.BASE || 'http://localhost:8100';
 const USER = process.env.WP_USER || 'admin';
 const PASS = process.env.WP_PASS || 'admin';
 
-/** PHP through WP-CLI, in the site's container; Docker's own chatter filtered out. */
+/**
+ * PHP through WP-CLI, in the site's container; Docker's own chatter filtered out. On Windows
+ * bin/wp is run by Git Bash, and the code goes in through stdin: as an argument it would lose
+ * its quotes on the way.
+ */
+const run = process.platform === 'win32'
+	? ( code ) => execFileSync( 'bash', [ 'bin/wp', 'eval-file', '-' ], { encoding: 'utf8', input: '<?php ' + code, stdio: [ 'pipe', 'pipe', 'ignore' ], cwd: ROOT } )
+	: ( code ) => execFileSync( path.join( ROOT, 'bin/wp' ), [ 'eval', code ], { encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'ignore' ], cwd: ROOT } );
 export const php = ( code ) =>
-	execFileSync( path.join( ROOT, 'bin/wp' ), [ 'eval', code ], { encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'ignore' ], cwd: ROOT } )
+	run( code )
 		.split( '\n' )
 		.filter( ( l ) => l && ! /^\s*Container /.test( l ) )
 		.join( '\n' )
@@ -39,7 +46,8 @@ export const check = ( name, ok, detail = '' ) => {
 };
 export const finish = () => {
 	console.log( failures ? `\n${ failures } failed` : '\nall passed' );
-	process.exit( failures ? 1 : 0 );
+	// Not process.exit(): on Windows Node 24 may abort there, and the next test would not run.
+	process.exitCode = failures ? 1 : 0;
 };
 
 export const text = ( url ) => fetch( BASE + url ).then( ( r ) => r.text() );

@@ -14,6 +14,8 @@ What else it does:
 - --domain is the domain whose addresses the local mail barrier rewrites to a test
   address (wp-content/mu-plugins/local-mail.php);
 - --port moves the site (and Mailpit to port + 25);
+- every text file is written with LF line endings, whatever the system and however this copy
+  was checked out: with CRLF the scripts in bin/ do not start, here or in a container;
 - README.md becomes the project's README (docs/project-readme.md), and what belongs to
   Bottega itself goes: its banner and icon, their sources, this script.
 
@@ -36,11 +38,16 @@ REMOVE = [
     "docs/icon.md",
     "bin/export-assets.mjs",
     "bin/init",
+    "bin/test-init",
+    ".github/workflows/init.yml",
     "CHANGELOG.md",
 ]
 
 
 def main() -> int:
+    # A Windows console may not have every letter of a name: a «?» there, not a crash halfway.
+    sys.stdout.reconfigure(errors="replace")
+    sys.stderr.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("name", help='the display name, e.g. "Studio Rossi"')
     parser.add_argument("slug", help="one lowercase word, e.g. rossi")
@@ -76,18 +83,20 @@ def main() -> int:
             if os.path.splitext(file)[1] not in TEXT_EXT or os.path.islink(path):
                 continue
             try:
-                with open(path, encoding="utf-8") as handle:
-                    text = handle.read()
+                # newline="": the line endings as they are, here and when writing. Left to
+                # itself, Python on Windows writes every one as CRLF.
+                with open(path, encoding="utf-8", newline="") as handle:
+                    raw = handle.read()
             except UnicodeDecodeError:
                 continue
+            text = raw.replace("\r\n", "\n")
             new = text
             for old, repl in pairs:
                 new = new.replace(old, repl)
-            if new != text:
-                changed += 1
-                if not args.dry_run:
-                    with open(path, "w", encoding="utf-8") as handle:
-                        handle.write(new)
+            changed += new != text
+            if new != raw and not args.dry_run:
+                with open(path, "w", encoding="utf-8", newline="") as handle:
+                    handle.write(new)
 
     moves = [
         ("wp-content/plugins/acme/acme.php", f"wp-content/plugins/acme/{slug}.php"),
@@ -97,7 +106,7 @@ def main() -> int:
     readme = os.path.join(ROOT, "docs/project-readme.md")
 
     if args.dry_run:
-        print(f"{changed} files would change; then: " + ", ".join(f"{a} → {b}" for a, b in moves))
+        print(f"{changed} files would change; then: " + ", ".join(f"{a} -> {b}" for a, b in moves))
         return 0
 
     for old, new in moves:

@@ -14,6 +14,7 @@ import { check, finish, php, text } from './_harness.mjs';
 if ( php( "echo defined('ELEMENTOR_PRO_VERSION') ? 'pro' : 'free';" ) !== 'pro' ) {
 	console.log( '· Elementor Pro is not active: no Theme Builder to test. (ELEMENTOR_PRO_ZIP=… bin/setup installs it.)' );
 	finish();
+	process.exit();
 }
 
 const created = [];

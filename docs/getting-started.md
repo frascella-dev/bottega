@@ -36,7 +36,10 @@ address.
 
 **What changes besides the names:**
 - `README.md` becomes the project's README;
-- Bottega's own banner, icon and sources are removed, and so is `bin/init`.
+- Bottega's own banner, icon and sources are removed, and so are `bin/init` and its test;
+- every text file ends its lines with LF, on Windows too: with CRLF the scripts do not start.
+
+On Windows run it from Git Bash, as `python bin/init …` if `python3` is not found.
 
 ## 3. The local site
 
